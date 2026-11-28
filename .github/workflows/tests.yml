@@ -9,5 +9,6 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install --upgrade pip
-      - run: pip install -e . pytest
+      - run: pip install --no-deps -e .
+      - run: pip install pytest numpy pandas pillow scikit-learn opencv-python
       - run: pytest -q
