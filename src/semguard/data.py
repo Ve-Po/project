@@ -5,6 +5,8 @@ from torch.utils.data import Dataset
 from torchvision import transforms
 
 REQUIRED_COLUMNS = {"image_path", "cell_type"}
+IMAGENET_MEAN = [0.485, 0.456, 0.406]
+IMAGENET_STD = [0.229, 0.224, 0.225]
 
 
 def load_manifest(csv_path: str | Path) -> pd.DataFrame:
@@ -67,7 +69,9 @@ class CellDataset(Dataset):
         self.class_to_idx = class_to_idx
         self.to_tensor = transforms.Compose([
             transforms.ToTensor(),
-            transforms.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5])
+            # Torchvision ImageNet weights and DINOv2 expect ImageNet normalization.
+            # SEM input is grayscale, duplicated into RGB channels.
+            transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD)
         ])
         self.train_transform = transforms.Compose([
             transforms.RandomApply([transforms.RandomRotation(degrees=5)], p=0.35),
